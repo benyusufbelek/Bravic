@@ -10,7 +10,7 @@
   <title>BRAVIC — Söz sende. Meydan açık.</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">İçeriğe geç</a>
@@ -21,7 +21,7 @@
       <input id="searchInput" type="search" placeholder="Başlık, konu veya topluluk ara…" autocomplete="off">
       <kbd>⌘ K</kbd>
     </label>
-    <div class="top-actions">
+    <div class="top-actions" id="topActions">
       <button class="btn btn-quiet" data-open-modal="login">Giriş yap</button>
       <button class="btn btn-primary" data-open-modal="signup">Üye ol <span aria-hidden="true">↗</span></button>
     </div>
@@ -145,8 +145,8 @@
       <div class="modal-logo">B<span>.</span></div>
       <div class="eyebrow">BRAVIC TOPLULUĞU</div>
       <h2 id="modalTitle">Söz sende.</h2>
-      <p id="modalText">Bu ilk sürüm bir arayüz prototipidir. Gerçek üyelik ve etkileşim sistemi henüz bağlanmadı.</p>
-      <button class="btn btn-primary modal-action" data-close-modal>Anladım</button>
+      <div id="modalText">Bu ilk sürüm bir arayüz prototipidir.</div>
+      <div id="modalExtra"></div>
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
