@@ -1,24 +1,19 @@
-BRAVIC — Yönetim arayüzünü yalnızca @benyusuf hesabına gösterme
+BRAVIC — YÖNETİM ARAYÜZÜ SADECE SAHİBE ÖZEL
 
-Bu paket, mevcut GitHub dosyalarına uygulanacak küçük ve hedefli bir güvenlik/UI yamasıdır.
+Bu ZIP, doğrudan kullanılacak TAM index.html dosyasını ve yeni JavaScript dosyasını içerir.
 
-Neden?
-- admin-panel.js içindeki ana “Yönetim” düğmesi zaten get_my_bravic_admin_role() sonucunu "owner" olarak doğruluyor.
-- Ancak bravic-member-profiles.js içindeki “Üye profili inceleme” sekmesi, yönetici doğrulaması yapılmadan DOM'a ekleniyordu.
-- Bu yama sekmeyi yalnızca giriş yapmış, anonim olmayan ve Supabase RPC'sinden owner rolü dönen oturumda oluşturur.
-- Oturum değiştiğinde doğrulama sıfırlanır ve sekme kaldırılır.
+GitHub yükleme:
+1. ZIP'i bilgisayarında aç.
+2. İçindeki index.html dosyasını GitHub'daki Bravic deposunun ana dizinindeki index.html dosyasının üzerine yükle.
+3. bravic-owner-ui-guard.js dosyasını aynı ana dizine yükle.
+4. Her iki dosyayı main dalına commit et.
+5. admin-panel.js ve bravic-member-profiles.js dosyalarına dokunma; ikisi de yerinde kalacak.
 
-Uygulama:
-1. GitHub > benyusufbelek/Bravic > main > bravic-member-profiles.js dosyasını aç.
-2. Yukarıdaki patch dosyasındaki değişikliği uygula. GitHub web editöründe eski install() fonksiyon bloğunu ve altındaki observer/install satırlarını, patch'teki yeni blokla değiştir.
-3. Commit changes ile main dalına kaydet.
-4. index.html dosyasındaki bravic-member-profiles.js script satırını değiştirme; dosya adı aynı kalıyor.
-5. Siteyi gizli sekmede açıp test et:
-   - Çıkış yapmış ziyaretçi: Yönetim ve Üye profili inceleme görünmemeli.
-   - Normal üye: hiçbir yönetim öğesi görünmemeli.
-   - @benyusuf: Yönetim ve Üye profili inceleme görünmeli.
-   - @benyusuf hesabından çıkış: yönetim paneli kapanmalı ve sekme kaldırılmalı.
+Beklenen davranış:
+- Çıkış yapmış ziyaretçi ve normal üyeler Yönetim düğmesini, Süper Yönetici rozetini ve Üye profili inceleme sekmesini göremez.
+- Yalnızca oturum açmış ve Supabase get_my_bravic_admin_role RPC'si "owner" döndüren hesapta görünür.
+- Oturum değişince erişim anında gizlenir; tekrar doğrulama yapılır.
+- Yönetim RPC'lerinin sunucu tarafındaki owner kontrolleri asıl güvenlik sınırıdır ve korunur.
 
-Önemli:
-- Bu yama görsel/arayüz katmanını sınırlar. Yetkilendirmenin asıl güvencesi Supabase RPC'lerinin içindeki owner kontrolüdür; bunları kaldırma veya gevşetme.
-- GitHub bağlantısı bu oturumda 403 verdiği için dosyayı depoya doğrudan yazamadım. Bu ZIP, uygulanacak kesin yama ve adımları içerir; canlı siteye uygulanmış değildir.
+Not:
+Bu dosyalar GitHub deposuna henüz yüklenmedi; ZIP'i sen yükleyeceksin.
