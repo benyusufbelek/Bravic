@@ -1,0 +1,32 @@
+BRAVIC KOLAY YÖNETİM PANELİ v1
+
+PAKET İÇERİĞİ
+- admin-panel.js: @benyusuf hesabına özel yönetim paneli ve süper yönetici rozeti.
+- gizlilik.html: Yönetici mesaj erişimini, şikâyet incelemesini ve kamu kurumu taleplerini açıklayan güncel gizlilik metni.
+
+KURULUM
+1. ZIP içindeki admin-panel.js ve gizlilik.html dosyalarını GitHub > benyusufbelek/Bravic > main dalındaki repo köküne yükle; mevcut gizlilik.html dosyasını değiştir.
+2. index.html dosyasını GitHub'da açıp şu satırı bul:
+   <script type="module" src="social.js"></script>
+3. Hemen altına şu satırı ekle:
+   <script type="module" src="admin-panel.js"></script>
+4. Commit changes ile main dalına kaydet.
+5. Siteyi aç, @benyusuf hesabından giriş yap. Üst bölümde SÜPER YÖNETİCİ rozeti ve Yönetim düğmesi görünmelidir.
+
+ÖZELLİKLER
+- Genel bakış istatistikleri
+- Üye arama
+- Şikâyet kayıtlarını görüntüleme
+- Arkadaşlık isteklerini görüntüleme
+- Özel mesaj konuşmalarını listeleme ve seçilen konuşmanın son 200 mesajını açma
+- Mesaj konuşması görüntülendiğinde Supabase denetim tablosuna erişim kaydı yazılması
+
+GÜVENLİK / SINIRLAR
+- Panel rolü Supabase'deki private.bravic_admin_users tablosundaki owner kaydından doğrulanır.
+- Tarayıcıya yalnızca publishable key konur; service_role anahtarı eklenmez.
+- Admin RPC fonksiyonları sunucu tarafında owner rolünü doğrular.
+- Yönetici erişimi, gizlilik politikasında açıkça anlatılmalıdır.
+- Bu paket BTK/KVKK uyumluluğu sertifikası veya hukuki görüş değildir. Gerçek veri işleme, saklama süreleri, altyapı ve 5651 statüsü hukukçu tarafından ayrıca doğrulanmalıdır.
+
+NOT
+Bu paket GitHub'a kendiliğinden yüklenmez. GitHub entegrasyonunda yazma izni bulunmadığından dosyaları senin repo arayüzünden yüklemen gerekir.
