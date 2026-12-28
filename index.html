@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
   <script type="module" src="social.js"></script>
+  <script type="module" src="admin-panel.js"></script>
+  <script type="module" src="bravic-member-profiles.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">İçeriğe geç</a>
@@ -27,7 +29,6 @@
       <button class="btn btn-primary" data-open-modal="signup">Üye ol <span aria-hidden="true">↗</span></button>
     </div>
   </header>
-
   <div class="page-grid">
     <aside class="sidebar" aria-label="Ana gezinme">
       <div class="side-section">
@@ -50,7 +51,6 @@
         <div class="sidebar-meta">BRAVIC © 2026</div>
       </div>
     </aside>
-
     <main id="main" class="main-content">
       <section class="hero">
         <div class="hero-copy">
@@ -68,7 +68,6 @@
         </div>
         <div class="hero-grain"></div>
       </section>
-
       <section class="section-heading">
         <div><div class="eyebrow">TOPLULUKTAN</div><h2>Öne çıkan başlıklar</h2></div>
         <div class="feed-tools"><span class="online-indicator"></span><span class="online-label">Topluluk akışı</span>
@@ -76,7 +75,6 @@
           <button class="btn btn-primary create-topic-btn" id="createTopicBtn" type="button">＋ Başlık aç</button>
         </div>
       </section>
-
       <div id="feed" class="feed" aria-live="polite">
         <article class="topic-card" data-topic="1" data-category="Teknoloji" data-popularity="146" data-time="1" data-search="yapay zeka günlük hayat gelecek teknoloji">
           <div class="topic-meta"><span class="topic-tag tag-violet">◉ Teknoloji</span><span>·</span><time>2 saat önce</time><button class="more-button" aria-label="Diğer işlemler" data-open-modal="signup">•••</button></div>
@@ -110,14 +108,12 @@
         </article>
         <div id="emptyState" class="empty-state" hidden>Aramana uygun başlık bulamadık. Başka bir kelime deneyebilirsin.</div>
       </div>
-
       <section class="join-banner">
         <div><strong>Konuşmaya katılmaya hazır mısın?</strong><p>Ücretsiz hesabını oluştur, topluluğun bir parçası ol.</p></div>
         <button class="btn btn-primary" data-open-modal="signup">Ücretsiz katıl <span>↗</span></button>
       </section>
       <footer class="mobile-footer"><a href="gizlilik.html">Gizlilik</a> · Kullanım koşulları · Topluluk ilkeleri</footer>
     </main>
-
     <aside class="right-sidebar">
       <section class="right-panel" id="popular">
         <div class="panel-heading"><div class="eyebrow">ŞU AN KONUŞULANLAR</div><span class="live-pulse">●</span></div>
@@ -135,11 +131,9 @@
       <div class="right-legal"><a href="gizlilik.html">Gizlilik ve veri güvenliği</a> · Kullanım koşulları · Yardım<br>© 2026 BRAVIC</div>
     </aside>
   </div>
-
   <nav class="mobile-nav" aria-label="Mobil gezinme">
     <a class="active" href="#">⌂<small>Akış</small></a><a href="#popular">↗<small>Gündem</small></a><a href="#communities">◈<small>Topluluklar</small></a><button data-open-modal="signup">＋<small>Katıl</small></button>
   </nav>
-
   <div class="modal" id="modal" aria-hidden="true">
     <div class="modal-backdrop" data-close-modal></div>
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">

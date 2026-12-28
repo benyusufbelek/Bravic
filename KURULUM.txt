@@ -1,49 +1,43 @@
-BRAVIC — TOPLU KURULUM PAKETİ v2
+BRAVIC — ÖZEL MESAJ YÖNETİMİ v4
+=================================
 
-İÇERİK
-- admin-panel.js: süper yönetici rozeti ve yönetim merkezi
-- gizlilik.html: güncellenmiş gizlilik ve yönetici erişimi metni
-- supabase_admin_additions.sql: moderasyon, hukuki talep ve denetim RPC'leri
-- KURULUM.txt: adım adım kurulum
+Bu paket, v3'te eksik bırakılan profil inceleme JavaScript dosyasını da içerir.
+Paket, GitHub deposunun mevcut dosyalarına göre hazırlanmıştır.
 
-ÖNEMLİ: Bu paket, mevcut GitHub deposunu komple değiştirmek için değil, mevcut dosyalara eklenecek tek bir toplu pakettir. Mevcut app.js, styles.css, social.js, index.html, favicon.svg ve .nojekyll dosyalarını silmeyin.
+PAKET İÇERİĞİ
+- index.html: admin-panel.js ve bravic-member-profiles.js dosyalarını yükleyecek şekilde güncel tam ana sayfa.
+- bravic-member-profiles.js: yönetim paneline profil bazlı özel mesaj inceleme ekranı ekler.
+- supabase_owner_conversation_permissions_v4.sql: ilgili RPC izinlerini idempotent biçimde düzenler.
+- KURULUM.txt: adım adım kurulum.
 
-KURULUM
-1) ZIP'i açın.
-2) GitHub > benyusufbelek/Bravic > main > Add file > Upload files yoluyla admin-panel.js ve gizlilik.html dosyalarını yükleyin.
-3) gizlilik.html mevcut dosyanın üzerine yazılmalı.
-4) Supabase Dashboard > SQL Editor bölümünde supabase_admin_additions.sql dosyasının tamamını çalıştırın. (Bu SQL fonksiyonları bu çalışma sırasında mevcut BRAVIC Supabase projesine de uygulanmıştır; tekrar çalıştırılması CREATE OR REPLACE ve GRANT/REVOKE komutları nedeniyle güvenli biçimde günceller.)
-5) index.html dosyasını GitHub'da açın. Şu satırın hemen altına:
-   <script type="module" src="social.js"></script>
-   şu satırı ekleyin:
-   <script type="module" src="admin-panel.js"></script>
-6) Commit changes ile main dalına kaydedin.
-7) GitHub Pages dağıtımının tamamlanmasını bekleyin.
-8) Siteden çıkış yapıp tekrar @benyusuf hesabıyla giriş yapın. ♛ SÜPER YÖNETİCİ rozeti ve Yönetim düğmesi görünmelidir.
+GITHUB'A YÜKLEME
+1. GitHub'da benyusufbelek/Bravic deposunun main dalını aç.
+2. index.html dosyasını bu paketteki index.html ile değiştir (repo kök dizini).
+3. bravic-member-profiles.js dosyasını repo kök dizinine yükle.
+4. Commit changes ile main dalına kaydet.
+5. admin-panel.js dosyasının repoda zaten bulunduğunu doğrula; bu paket mevcut admin-panel.js dosyasını değiştirmez.
+6. Eski bravic-admin-privacy-guard.js dosyasını index.html içinde çağıran bir script satırı varsa kaldır. Bu eski modül yeni istenen genel konuşma listesi yolunu kapatır.
 
-PANELDEKİ BÖLÜMLER
-- Genel bakış ve istatistikler
-- Üye arama
-- Entry gizleme / geri getirme
-- Başlık kilitleme / kilidi açma
-- Şikâyet durumunu güncelleme
-- Arkadaşlık isteklerini görüntüleme
-- Özel mesaj konuşmalarını listeleme ve son 200 mesajı görüntüleme
-- Hukuki talep kaydı, inceleme durumu ve notları
-- Yönetici denetim kayıtları
+SUPABASE
+1. Supabase Dashboard > SQL Editor > New query bölümünü aç.
+2. supabase_owner_conversation_permissions_v4.sql dosyasını çalıştır.
+3. Başarı mesajını kontrol et.
 
-GÜVENLİK
-- Tarayıcıda yalnızca Supabase publishable key kullanılır.
-- Service role / secret key asla tarayıcıya konulmaz.
-- RPC'ler owner rolünü veritabanında doğrular.
-- Özel mesaj konuşması açma işlemi denetim kaydına yazılır.
-- Hukuki talep ekranı tek başına resmi evrak doğrulamaz ve otomatik veri paylaşımı yapmaz; yetki, hukuki dayanak ve kapsam insan tarafından kontrol edilmelidir.
+ÖNEMLİ GÜVENLİK DAVRANIŞI
+- Genel “Özel mesajlar” sekmesi yalnızca yönetici panelinde kullanıcı açıkça o sekmeye girdiğinde konuşma listesini yükler.
+- “Üye profili inceleme” sekmesi de yalnızca açıkça seçildiğinde üyeleri listeler.
+- Profil incelemesinde seçilen üyenin taraf olduğu konuşmalardaki her iki tarafın mesajları gösterilir.
+- Profil incelemesinde en az 20 karakterlik gerekçe zorunludur; opsiyonel olay/dosya referansı girilebilir.
+- Mesaj inceleme RPC'si erişimi denetim kaydına işler. RPC'lerin içinde owner kontrolü bulunmalıdır.
+- SQL yalnızca EXECUTE izinlerini düzenler; owner guard fonksiyonlarının gövdesini değiştirmez.
+- Bu paket hukuki bir talebin geçerliliğini değerlendirmez ve otomatik veri paylaşımı yapmaz.
 
-BU PAKETTE HENÜZ BULUNMAYAN / AYRI İŞ GEREKTİREN ÖZELLİKLER
-- Auth hesabını gerçekten askıya alma, yeniden etkinleştirme veya kalıcı silme (bunun için service-role anahtarını yalnızca Edge Function secret olarak kullanan ayrı sunucu fonksiyonu ve test gerekir)
-- E-posta/bildirim merkezi, şifre sıfırlama arayüzünün uçtan uca testi
-- Kullanıcıların entry yazma/yanıtlama/oy verme/şikâyet etme arayüzlerinin tam entegrasyon testleri
-- Çerez tercih yönetimi, saklama-imha otomasyonu, veri dışa aktarma/silme talep akışı
-- BTK/5651 statü değerlendirmesi ve hukukçu onayı
+YAYINA ALMADAN ÖNCE KONTROL
+- GitHub main dalında index.html, admin-panel.js ve bravic-member-profiles.js bulunmalı.
+- index.html içinde sırasıyla app.js, social.js, admin-panel.js ve bravic-member-profiles.js modül satırları olmalı.
+- Yönetici paneline yalnızca @benyusuf owner hesabı erişebilmeli.
+- Genel konuşma listesi açılmadan yüklenmemeli.
+- Profil incelemesi gerekçesiz çalışmamalı.
+- Denetim kayıtlarında conversation_list_view, private_conversation_read ve member_private_messages_review olayları görünmeli.
 
-Bu nedenle paket kapsamlı bir yönetim paneli ilk sürümüdür; tek başına "kusursuz" veya KVKK/BTK uyum sertifikalı ürün değildir.
+Not: GitHub Pages dağıtımı commit sonrasında otomatik başlar; canlıya geçtiğini ayrıca kontrol etmeden başarılı sayma.
