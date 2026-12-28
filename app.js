@@ -174,4 +174,92 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     refreshAuthUI();
   });
   refreshAuthUI().catch(() => showToast("Hesap servisine şu anda ulaşılamıyor."));
+
+  // Live Supabase community feed and server-enforced guest entry reads.
+  let liveTopics = [];
+  const categoryClass = name => ({'Teknoloji':'tag-violet','Fotoğraf':'tag-orange','Müzik':'tag-pink','Türkiye':'tag-green','Bilim':'tag-gold'}[name] || 'tag-violet');
+  const categoryIcon = name => ({'Teknoloji':'◉','Fotoğraf':'◎','Müzik':'♫','Türkiye':'⌁','Bilim':'✳'}[name] || '◈');
+  function timeAgo(value) {
+    const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
+    if (seconds < 60) return 'şimdi';
+    if (seconds < 3600) return `${Math.floor(seconds/60)} dakika önce`;
+    if (seconds < 86400) return `${Math.floor(seconds/3600)} saat önce`;
+    return `${Math.floor(seconds/86400)} gün önce`;
+  }
+  function renderLiveFeed() {
+    const query = searchInput.value.trim().toLocaleLowerCase('tr');
+    const sorted = [...liveTopics].filter(t => `${t.topic_title} ${t.community_name}`.toLocaleLowerCase('tr').includes(query));
+    if (sortSelect.value === 'newest') sorted.sort((a,b) => new Date(b.topic_created_at)-new Date(a.topic_created_at));
+    else sorted.sort((a,b) => Number(b.entry_count)-Number(a.entry_count));
+    feed.innerHTML = sorted.map(t => `<article class="topic-card" data-live-topic="${escapeHTML(t.topic_id)}">
+      <div class="topic-meta"><span class="topic-tag ${categoryClass(t.community_name)}">${categoryIcon(t.community_name)} ${escapeHTML(t.community_name)}</span><span>·</span><time>${timeAgo(t.topic_created_at)}</time></div>
+      <button class="topic-title" data-live-entry="${escapeHTML(t.first_entry_id || '')}" data-topic-id="${escapeHTML(t.topic_id)}">${escapeHTML(t.topic_title)}</button>
+      <div class="topic-footer"><span>◌ ${Number(t.entry_count)} entry</span><span>BRAVIC topluluğu</span><button class="topic-join" data-live-entry="${escapeHTML(t.first_entry_id || '')}" data-topic-id="${escapeHTML(t.topic_id)}">Entry'leri oku <b>→</b></button></div>
+    </article>`).join('');
+    document.getElementById('emptyState').hidden = sorted.length !== 0;
+  }
+  async function loadLiveFeed() {
+    const { data, error } = await supabase.rpc('get_public_topic_feed');
+    if (error) {
+      showToast('Topluluk akışı yüklenemedi. Biraz sonra tekrar dene.');
+      return;
+    }
+    liveTopics = data || [];
+    renderLiveFeed();
+  }
+  async function ensureGuestSession() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session) return sessionData.session;
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error) throw new Error(/anonymous|disabled|not enabled/i.test(error.message)
+      ? 'Misafir okuma servisi henüz etkinleştirilmemiş. Üye olarak giriş yapabilir veya daha sonra tekrar deneyebilirsin.'
+      : error.message);
+    currentSession = data.session;
+    return data.session;
+  }
+  async function openLiveTopic(entryId, topicId) {
+    if (!entryId) { showToast('Bu başlıkta henüz entry bulunmuyor.'); return; }
+    try {
+      let entries = [];
+      const { data: sessionData } = await supabase.auth.getSession();
+      let session = sessionData.session;
+      if (session?.user && !session.user.is_anonymous) {
+        const { data, error } = await supabase.from('entries').select('body,is_anonymous,created_at').eq('topic_id', topicId).eq('is_removed', false).order('created_at', {ascending:true});
+        if (error) throw error;
+        entries = data || [];
+      } else {
+        session = await ensureGuestSession();
+        const { data, error } = await supabase.functions.invoke('guest-entry-read', { body: { entry_id: entryId } });
+        if (error) {
+          const detail = data?.error || error.message || '';
+          if (/guest_read_limit_reached|429/i.test(detail) || error.status === 429) {
+            openModal('Okuma sınırına ulaştın', 'Misafirler toplam 5 farklı entry okuyabilir. Sınırsız okumaya ve topluluğa katılmaya devam etmek için ücretsiz hesap oluştur.', '<button class="btn btn-primary modal-action" id="quotaSignup">Ücretsiz üye ol</button>');
+            document.getElementById('quotaSignup').addEventListener('click', () => showAuth('signup'));
+            return;
+          }
+          throw new Error(detail || 'Entry açılamadı.');
+        }
+        const entry = data?.entry || data?.data?.entry || data;
+        if (Array.isArray(entry)) entries = entry;
+        else if (entry && entry.body) entries = [entry];
+      }
+      const topic = liveTopics.find(t => t.topic_id === topicId);
+      const title = topic?.topic_title || 'Başlık';
+      if (!entries.length) { showToast('Bu başlıkta görüntülenecek entry bulunamadı.'); return; }
+      const body = entries.map((entry, index) => `<article class="entry-preview"><div class="eyebrow">${entry.is_anonymous ? 'Anonim' : 'BRAVIC üyesi'} · #${index+1}</div><p>${escapeHTML(entry.body)}</p></article>`).join('');
+      openModal(title, session?.user?.is_anonymous ? 'Misafir ön izlemesi · Okuma hakkın sunucu tarafında kaydedildi.' : 'Topluluk entry’leri', body);
+    } catch (error) {
+      showToast(error?.message || 'Entry açılırken bir hata oluştu.');
+    }
+  }
+  feed.addEventListener('click', event => {
+    const button = event.target.closest('[data-live-entry]');
+    if (!button) return;
+    event.preventDefault();
+    openLiveTopic(button.dataset.liveEntry, button.dataset.topicId);
+  });
+  searchInput.addEventListener('input', renderLiveFeed);
+  sortSelect.addEventListener('change', renderLiveFeed);
+  loadLiveFeed();
+
 })();
