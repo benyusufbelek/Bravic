@@ -225,8 +225,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         session = await ensureGuestSession();
         const { data, error } = await supabase.functions.invoke('guest-entry-read', { body: { entry_id: entryId } });
         if (error) {
-          const detail = data?.error || error.message || '';
-          if (/guest_read_limit_reached|429/i.test(detail) || error.status === 429) {
+          let responseBody = null;
+          const responseStatus = error.context?.status || error.status || 0;
+          try {
+            if (error.context && typeof error.context.clone === 'function') {
+              responseBody = await error.context.clone().json();
+            }
+          } catch (_) {}
+          const detail = data?.error || responseBody?.error || error.message || '';
+          if (/guest_read_limit_reached|429/i.test(detail) || responseStatus === 429) {
             openModal('Okuma sınırına ulaştın', 'Misafirler toplam 5 farklı entry okuyabilir. Sınırsız okumaya ve topluluğa katılmaya devam etmek için ücretsiz hesap oluştur.', '<button class="btn btn-primary modal-action" id="quotaSignup">Ücretsiz üye ol</button>');
             document.getElementById('quotaSignup').addEventListener('click', () => showAuth('signup'));
             return;
