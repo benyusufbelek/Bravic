@@ -1,32 +1,49 @@
-BRAVIC KOLAY YÖNETİM PANELİ v1
+BRAVIC — TOPLU KURULUM PAKETİ v2
 
-PAKET İÇERİĞİ
-- admin-panel.js: @benyusuf hesabına özel yönetim paneli ve süper yönetici rozeti.
-- gizlilik.html: Yönetici mesaj erişimini, şikâyet incelemesini ve kamu kurumu taleplerini açıklayan güncel gizlilik metni.
+İÇERİK
+- admin-panel.js: süper yönetici rozeti ve yönetim merkezi
+- gizlilik.html: güncellenmiş gizlilik ve yönetici erişimi metni
+- supabase_admin_additions.sql: moderasyon, hukuki talep ve denetim RPC'leri
+- KURULUM.txt: adım adım kurulum
+
+ÖNEMLİ: Bu paket, mevcut GitHub deposunu komple değiştirmek için değil, mevcut dosyalara eklenecek tek bir toplu pakettir. Mevcut app.js, styles.css, social.js, index.html, favicon.svg ve .nojekyll dosyalarını silmeyin.
 
 KURULUM
-1. ZIP içindeki admin-panel.js ve gizlilik.html dosyalarını GitHub > benyusufbelek/Bravic > main dalındaki repo köküne yükle; mevcut gizlilik.html dosyasını değiştir.
-2. index.html dosyasını GitHub'da açıp şu satırı bul:
+1) ZIP'i açın.
+2) GitHub > benyusufbelek/Bravic > main > Add file > Upload files yoluyla admin-panel.js ve gizlilik.html dosyalarını yükleyin.
+3) gizlilik.html mevcut dosyanın üzerine yazılmalı.
+4) Supabase Dashboard > SQL Editor bölümünde supabase_admin_additions.sql dosyasının tamamını çalıştırın. (Bu SQL fonksiyonları bu çalışma sırasında mevcut BRAVIC Supabase projesine de uygulanmıştır; tekrar çalıştırılması CREATE OR REPLACE ve GRANT/REVOKE komutları nedeniyle güvenli biçimde günceller.)
+5) index.html dosyasını GitHub'da açın. Şu satırın hemen altına:
    <script type="module" src="social.js"></script>
-3. Hemen altına şu satırı ekle:
+   şu satırı ekleyin:
    <script type="module" src="admin-panel.js"></script>
-4. Commit changes ile main dalına kaydet.
-5. Siteyi aç, @benyusuf hesabından giriş yap. Üst bölümde SÜPER YÖNETİCİ rozeti ve Yönetim düğmesi görünmelidir.
+6) Commit changes ile main dalına kaydedin.
+7) GitHub Pages dağıtımının tamamlanmasını bekleyin.
+8) Siteden çıkış yapıp tekrar @benyusuf hesabıyla giriş yapın. ♛ SÜPER YÖNETİCİ rozeti ve Yönetim düğmesi görünmelidir.
 
-ÖZELLİKLER
-- Genel bakış istatistikleri
+PANELDEKİ BÖLÜMLER
+- Genel bakış ve istatistikler
 - Üye arama
-- Şikâyet kayıtlarını görüntüleme
+- Entry gizleme / geri getirme
+- Başlık kilitleme / kilidi açma
+- Şikâyet durumunu güncelleme
 - Arkadaşlık isteklerini görüntüleme
-- Özel mesaj konuşmalarını listeleme ve seçilen konuşmanın son 200 mesajını açma
-- Mesaj konuşması görüntülendiğinde Supabase denetim tablosuna erişim kaydı yazılması
+- Özel mesaj konuşmalarını listeleme ve son 200 mesajı görüntüleme
+- Hukuki talep kaydı, inceleme durumu ve notları
+- Yönetici denetim kayıtları
 
-GÜVENLİK / SINIRLAR
-- Panel rolü Supabase'deki private.bravic_admin_users tablosundaki owner kaydından doğrulanır.
-- Tarayıcıya yalnızca publishable key konur; service_role anahtarı eklenmez.
-- Admin RPC fonksiyonları sunucu tarafında owner rolünü doğrular.
-- Yönetici erişimi, gizlilik politikasında açıkça anlatılmalıdır.
-- Bu paket BTK/KVKK uyumluluğu sertifikası veya hukuki görüş değildir. Gerçek veri işleme, saklama süreleri, altyapı ve 5651 statüsü hukukçu tarafından ayrıca doğrulanmalıdır.
+GÜVENLİK
+- Tarayıcıda yalnızca Supabase publishable key kullanılır.
+- Service role / secret key asla tarayıcıya konulmaz.
+- RPC'ler owner rolünü veritabanında doğrular.
+- Özel mesaj konuşması açma işlemi denetim kaydına yazılır.
+- Hukuki talep ekranı tek başına resmi evrak doğrulamaz ve otomatik veri paylaşımı yapmaz; yetki, hukuki dayanak ve kapsam insan tarafından kontrol edilmelidir.
 
-NOT
-Bu paket GitHub'a kendiliğinden yüklenmez. GitHub entegrasyonunda yazma izni bulunmadığından dosyaları senin repo arayüzünden yüklemen gerekir.
+BU PAKETTE HENÜZ BULUNMAYAN / AYRI İŞ GEREKTİREN ÖZELLİKLER
+- Auth hesabını gerçekten askıya alma, yeniden etkinleştirme veya kalıcı silme (bunun için service-role anahtarını yalnızca Edge Function secret olarak kullanan ayrı sunucu fonksiyonu ve test gerekir)
+- E-posta/bildirim merkezi, şifre sıfırlama arayüzünün uçtan uca testi
+- Kullanıcıların entry yazma/yanıtlama/oy verme/şikâyet etme arayüzlerinin tam entegrasyon testleri
+- Çerez tercih yönetimi, saklama-imha otomasyonu, veri dışa aktarma/silme talep akışı
+- BTK/5651 statü değerlendirmesi ve hukukçu onayı
+
+Bu nedenle paket kapsamlı bir yönetim paneli ilk sürümüdür; tek başına "kusursuz" veya KVKK/BTK uyum sertifikalı ürün değildir.
