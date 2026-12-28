@@ -1,0 +1,24 @@
+BRAVIC v3 — YETKİ VE PANEL BAĞLANTISI
+
+GÜNCEL DAVRANIŞ
+- Yönetici, Yönetim Merkezi > Conversations sekmesine kendisi girdiğinde genel konuşma listesini açabilir.
+- Bir konuşmayı seçtiğinde iki tarafın da gönderdiği mesajlar birlikte görüntülenir.
+- Üye Profilleri sekmesinden seçilen üyenin taraf olduğu mesajlar ayrıca gerekçe girilerek incelenebilir.
+- Hiçbir liste veya konuşma otomatik açılmaz; yönetici açıkça ilgili sekmeye/üyeye tıklamalıdır.
+- Erişimler audit tablosuna yazılır.
+- Yetki yalnızca owner rolü içindir. Normal üyeler, anon ve anonim oturumlar erişemez.
+
+GITHUB
+1. bravic-member-profiles.js dosyasını repo köküne yükle.
+2. index.html içinde admin-panel.js zaten yoksa social.js satırının altına ekle:
+   <script type="module" src="admin-panel.js"></script>
+3. Ardından şu satırı ekle:
+   <script type="module" src="bravic-member-profiles.js"></script>
+4. ÖNEMLİ: Önceki güvenlik paketinden bravic-admin-privacy-guard.js script satırını index.html'e eklediysen kaldır. Bu eski guard genel Conversations sekmesini gizliyordu.
+5. Commit changes.
+
+SUPABASE
+Bu paketteki SQL, canlı veritabanına uygulanmış yetki değişikliklerinin tekrar uygulanabilir halidir. Normalde yeniden çalıştırman gerekmiyor.
+
+GÜVENLİK
+Fonksiyonlar SECURITY DEFINER olsa da her çağrıda bravic_admin_require_owner() kontrolünü çalıştırır. EXECUTE izni authenticated rolüne verilmiştir çünkü kalıcı kullanıcılar bu Postgres rolünü kullanır; anonim oturumlar fonksiyon içindeki owner kontrolünden geçemez. Anon rolüne izin verilmez.
