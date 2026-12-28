@@ -247,7 +247,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       const topic = liveTopics.find(t => t.topic_id === topicId);
       const title = topic?.topic_title || 'Başlık';
       if (!entries.length) { showToast('Bu başlıkta görüntülenecek entry bulunamadı.'); return; }
-      const body = entries.map((entry, index) => `<article class="entry-preview"><div class="eyebrow">${entry.is_anonymous ? 'Anonim' : 'BRAVIC üyesi'} · #${index+1}</div><p>${escapeHTML(entry.body)}</p></article>`).join('');
+      const body = entries.map((entry, index) => `<article class="entry-preview"><div class="eyebrow">${entry.is_anonymous ? 'BRAVIC' : 'BRAVIC üyesi'} · #${index+1}</div><p>${escapeHTML(entry.body)}</p></article>`).join('');
       const composer = session?.user && !session.user.is_anonymous
         ? `<form id="replyForm" class="auth-form reply-form"><label>Yorumunu yaz<textarea required minlength="2" maxlength="10000" rows="4" placeholder="Fikrini paylaş…"></textarea></label><p class="auth-note">Yorumlar rumuzunla yayınlanır.</p><button class="btn btn-primary modal-action" type="submit">Yorum gönder</button></form>`
         : '';
@@ -292,7 +292,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         <label>Topluluk<select name="community_id" required>${options}</select></label>
         <label>Başlık<input name="title" required minlength="8" maxlength="140" placeholder="Tartışma başlığın"></label>
         <label>İlk entry<textarea name="body" required minlength="10" maxlength="10000" rows="5" placeholder="Fikrini yaz…"></textarea></label>
-        <p class="auth-note">Başlığın ilk entry’si rumuzunla yayınlanır. Anonim paylaşım yalnızca yorumlarda kullanılabilir.</p>
+        <p class="auth-note">Başlıklar ve tüm entry’ler rumuzla yayınlanır.</p>
         <button class="btn btn-primary modal-action" type="submit">Başlığı yayınla</button>
       </form>`);
     const form = document.getElementById('createTopicForm');
@@ -319,12 +319,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   }
   document.getElementById('createTopicBtn')?.addEventListener('click', showCreateTopic);
 
-  async function submitReply(topicId, parentEntryId, body, anonymous) {
+  async function submitReply(topicId, parentEntryId, body) {
     const session = await requirePermanentMember();
     if (!session) return false;
     const { error } = await supabase.from('entries').insert({
       topic_id:topicId,parent_entry_id:parentEntryId || null,author_id:session.user.id,
-      body,is_anonymous:anonymous
+      body,is_anonymous:false
     });
     if (error) { showToast('Entry gönderilemedi: ' + error.message); return false; }
     showToast('Entry’n yayınlandı.'); await loadLiveFeed(); return true;

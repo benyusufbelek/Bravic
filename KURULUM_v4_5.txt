@@ -1,0 +1,21 @@
+BRAVIC v4.5 — Gizlilik ve Sosyal Özellikler
+
+Bu paket, mevcut BRAVIC kök dosyalarının üzerine yüklenmek üzere hazırlanmıştır.
+
+Yüklenecek/değiştirilecek dosyalar:
+- index.html (sosyal modül bağlantısı ve gizlilik bağlantıları eklendi)
+- social.js (arkadaşlık ve özel mesaj arayüzü)
+- gizlilik.html (özel mesaj gizliliği ve hukuki talep istisnası)
+
+Ayrıca mevcut app.js, styles.css ve favicon.svg dosyaları da pakette tam site paketi olarak bulunur.
+
+GitHub:
+1. benyusufbelek/Bravic deposunu aç.
+2. Add file > Upload files.
+3. ZIP'i bilgisayarında aç; içindeki dosyaları depo kök dizinine yükle.
+4. Dosyaların üzerine yazmayı onayla ve Commit changes yap.
+
+ÖNEMLİ:
+- Bu sürüm özel mesajların keyfî yönetici erişimine açık olduğu anlamına gelmez.
+- Hukuki talep istisnası metinsel politika beyanıdır. Gerçek erişim/aktarım işlemleri ayrıca güvenli sunucu tarafı yetkilendirme, doğrulama ve denetim kaydı gerektirir.
+- BRAVIC sahibi hesabı henüz oluşturulmadı. Hiçbir kullanıcıya Tanrı Modu/sahip yetkisi atanmadı.
