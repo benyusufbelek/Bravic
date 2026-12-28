@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <meta name="description" content="BRAVIC — Söz sende. Meydan açık. Toplulukların, fikirlerin ve tartışmaların buluşma noktası.">
+  <meta property="og:title" content="BRAVIC — Söz sende. Meydan açık.">
+  <meta property="og:description" content="Merak ettiğin konulara katıl, fikrini paylaş, yeni seslerle tanış.">
+  <title>BRAVIC — Söz sende. Meydan açık.</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="BRAVIC ana sayfa">BRAVIC<span>.</span></a>
+    <label class="searchbox" aria-label="Başlıklarda ara">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+      <input id="searchInput" type="search" placeholder="Başlık, konu veya topluluk ara…" autocomplete="off">
+      <kbd>⌘ K</kbd>
+    </label>
+    <div class="top-actions">
+      <button class="btn btn-quiet" data-open-modal="login">Giriş yap</button>
+      <button class="btn btn-primary" data-open-modal="signup">Üye ol <span aria-hidden="true">↗</span></button>
+    </div>
+  </header>
+
+  <div class="page-grid">
+    <aside class="sidebar" aria-label="Ana gezinme">
+      <div class="side-section">
+        <div class="side-label">MENÜ</div>
+        <a class="side-link is-active" href="#"><span class="side-icon">⌂</span> Akış</a>
+        <a class="side-link" href="#popular"><span class="side-icon">↗</span> Gündem</a>
+        <a class="side-link" href="#communities"><span class="side-icon">◈</span> Topluluklar</a>
+      </div>
+      <div class="side-section" id="communities">
+        <div class="side-label">TOPLULUKLAR <button class="tiny-plus" data-open-modal="signup" aria-label="Topluluk oluştur">＋</button></div>
+        <a class="community-link" href="#feed"><span class="community-icon violet">▣</span> Türkiye</a>
+        <a class="community-link" href="#feed"><span class="community-icon blue">◉</span> Teknoloji</a>
+        <a class="community-link" href="#feed"><span class="community-icon pink">♫</span> Müzik</a>
+        <a class="community-link" href="#feed"><span class="community-icon orange">◎</span> Fotoğraf</a>
+        <a class="community-link" href="#feed"><span class="community-icon green">⌁</span> Gündem</a>
+        <a class="community-link" href="#feed"><span class="community-icon gold">✳</span> Bilim</a>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-quote">Fikirlerin özgürce buluştuğu yer.</div>
+        <div class="sidebar-meta">BRAVIC © 2026</div>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YENİ NESİL TOPLULUK PLATFORMU</div>
+          <h1>Söz sende.<br><em>Meydan açık.</em></h1>
+          <p>Merak ettiğin konulara katıl, fikrini paylaş,<br class="desktop-only"> yeni seslerle tanış.</p>
+          <button class="btn btn-primary btn-large" data-open-modal="signup">Topluluğa katıl <span>↗</span></button>
+          <div class="hero-footnote"><span>✦</span> Ücretsiz katılım · Rumuzlu profil</div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-ring ring-one"></div><div class="visual-ring ring-two"></div>
+          <div class="visual-core">B<span>.</span></div>
+          <div class="visual-star star-one">✳</div><div class="visual-star star-two">✦</div>
+          <div class="visual-orb"></div>
+        </div>
+        <div class="hero-grain"></div>
+      </section>
+
+      <section class="section-heading">
+        <div><div class="eyebrow">TOPLULUKTAN</div><h2>Öne çıkan başlıklar</h2></div>
+        <div class="feed-tools"><span class="online-indicator"></span><span class="online-label">Topluluk akışı</span>
+          <select id="sortSelect" aria-label="Akışı sırala"><option value="popular">Popüler</option><option value="newest">En yeni</option></select>
+        </div>
+      </section>
+
+      <div id="feed" class="feed" aria-live="polite">
+        <article class="topic-card" data-topic="1" data-category="Teknoloji" data-popularity="146" data-time="1" data-search="yapay zeka günlük hayat gelecek teknoloji">
+          <div class="topic-meta"><span class="topic-tag tag-violet">◉ Teknoloji</span><span>·</span><time>2 saat önce</time><button class="more-button" aria-label="Diğer işlemler" data-open-modal="signup">•••</button></div>
+          <button class="topic-title" data-entry="1">Yapay zekâ günlük hayatımızı nasıl değiştirecek?</button>
+          <p>İş yapış biçimlerinden yaratıcılığa kadar pek çok şey dönüşüyor. Sizce en büyük değişim nerede yaşanacak?</p>
+          <div class="topic-footer"><span>◌ 28 entry</span><span>↑ 146</span><button data-open-modal="signup">♡ Kaydet</button><button class="topic-join" data-entry="1">Tartışmaya katıl <b>→</b></button></div>
+        </article>
+        <article class="topic-card" data-topic="2" data-category="Fotoğraf" data-popularity="92" data-time="2" data-search="fotoğraf sokak fotoğrafçılığı şehir sanat">
+          <div class="topic-meta"><span class="topic-tag tag-orange">◎ Fotoğraf</span><span>·</span><time>4 saat önce</time><button class="more-button" aria-label="Diğer işlemler" data-open-modal="signup">•••</button></div>
+          <button class="topic-title" data-entry="2">Bir şehrin ruhunu fotoğraflamak için ne gerekir?</button>
+          <p>Ekipman mı, doğru an mı, yoksa şehri tanımak mı? Sokak fotoğrafçılığı üzerine konuşalım.</p>
+          <div class="topic-footer"><span>◌ 19 entry</span><span>↑ 92</span><button data-open-modal="signup">♡ Kaydet</button><button class="topic-join" data-entry="2">Tartışmaya katıl <b>→</b></button></div>
+        </article>
+        <article class="topic-card" data-topic="3" data-category="Müzik" data-popularity="211" data-time="3" data-search="müzik albüm keşif metal rock">
+          <div class="topic-meta"><span class="topic-tag tag-pink">♫ Müzik</span><span>·</span><time>6 saat önce</time><button class="more-button" aria-label="Diğer işlemler" data-open-modal="signup">•••</button></div>
+          <button class="topic-title" data-entry="3">Son zamanlarda keşfettiğiniz en iyi albüm hangisi?</button>
+          <p>Tür sınırı olmadan yeni müzik önerilerinizi bırakın. Belki bir başkasının yeni favorisini bulmasına vesile olursunuz.</p>
+          <div class="topic-footer"><span>◌ 43 entry</span><span>↑ 211</span><button data-open-modal="signup">♡ Kaydet</button><button class="topic-join" data-entry="3">Tartışmaya katıl <b>→</b></button></div>
+        </article>
+        <article class="topic-card" data-topic="4" data-category="Gündem" data-popularity="178" data-time="4" data-search="izmir kent yaşam ulaşım şehir gündem">
+          <div class="topic-meta"><span class="topic-tag tag-green">⌁ Gündem</span><span>·</span><time>8 saat önce</time><button class="more-button" aria-label="Diğer işlemler" data-open-modal="signup">•••</button></div>
+          <button class="topic-title" data-entry="4">İzmir'de kent yaşamını iyileştirmek için ilk adım ne olmalı?</button>
+          <p>Ulaşım, kamusal alanlar, barınma ve kültür… Önceliği hangi başlığa vermeliyiz?</p>
+          <div class="topic-footer"><span>◌ 36 entry</span><span>↑ 178</span><button data-open-modal="signup">♡ Kaydet</button><button class="topic-join" data-entry="4">Tartışmaya katıl <b>→</b></button></div>
+        </article>
+        <article class="topic-card" data-topic="5" data-category="Bilim" data-popularity="304" data-time="5" data-search="bilim uzay araştırma gelecek">
+          <div class="topic-meta"><span class="topic-tag tag-gold">✳ Bilim</span><span>·</span><time>1 gün önce</time><button class="more-button" aria-label="Diğer işlemler" data-open-modal="signup">•••</button></div>
+          <button class="topic-title" data-entry="5">Önümüzdeki 20 yılda hangi bilimsel gelişme hayatımızı kökten değiştirebilir?</button>
+          <p>Uzay araştırmalarından biyoteknolojiye kadar tahminlerinizi ve merak ettiklerinizi paylaşın.</p>
+          <div class="topic-footer"><span>◌ 52 entry</span><span>↑ 304</span><button data-open-modal="signup">♡ Kaydet</button><button class="topic-join" data-entry="5">Tartışmaya katıl <b>→</b></button></div>
+        </article>
+        <div id="emptyState" class="empty-state" hidden>Aramana uygun başlık bulamadık. Başka bir kelime deneyebilirsin.</div>
+      </div>
+
+      <section class="join-banner">
+        <div><strong>Konuşmaya katılmaya hazır mısın?</strong><p>Ücretsiz hesabını oluştur, topluluğun bir parçası ol.</p></div>
+        <button class="btn btn-primary" data-open-modal="signup">Ücretsiz katıl <span>↗</span></button>
+      </section>
+      <footer class="mobile-footer">Gizlilik · Kullanım koşulları · Topluluk ilkeleri</footer>
+    </main>
+
+    <aside class="right-sidebar">
+      <section class="right-panel" id="popular">
+        <div class="panel-heading"><div class="eyebrow">ŞU AN KONUŞULANLAR</div><span class="live-pulse">●</span></div>
+        <a class="trend-row" href="#feed"><b>01</b><span><strong>Yapay zekâ</strong><small>1.2K entry</small></span><i>↗</i></a>
+        <a class="trend-row" href="#feed"><b>02</b><span><strong>Türkiye gündemi</strong><small>864 entry</small></span><i>↗</i></a>
+        <a class="trend-row" href="#feed"><b>03</b><span><strong>İzmir</strong><small>532 entry</small></span><i>↗</i></a>
+        <a class="trend-row" href="#feed"><b>04</b><span><strong>Sinema</strong><small>419 entry</small></span><i>↗</i></a>
+        <a class="trend-row" href="#feed"><b>05</b><span><strong>Müzik keşifleri</strong><small>307 entry</small></span><i>↗</i></a>
+      </section>
+      <section class="right-panel about-panel">
+        <div class="eyebrow">BRAVIC HAKKINDA</div>
+        <p>Fikirlerin, soruların ve farklı bakış açılarının buluştuğu bağımsız bir topluluk alanı.</p>
+        <button data-open-modal="principles">Topluluk ilkeleri <span>↗</span></button>
+      </section>
+      <div class="right-legal">Gizlilik · Kullanım koşulları · Yardım<br>© 2026 BRAVIC</div>
+    </aside>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobil gezinme">
+    <a class="active" href="#">⌂<small>Akış</small></a><a href="#popular">↗<small>Gündem</small></a><a href="#communities">◈<small>Topluluklar</small></a><button data-open-modal="signup">＋<small>Katıl</small></button>
+  </nav>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-close-modal aria-label="Kapat">×</button>
+      <div class="modal-logo">B<span>.</span></div>
+      <div class="eyebrow">BRAVIC TOPLULUĞU</div>
+      <h2 id="modalTitle">Söz sende.</h2>
+      <p id="modalText">Bu ilk sürüm bir arayüz prototipidir. Gerçek üyelik ve etkileşim sistemi henüz bağlanmadı.</p>
+      <button class="btn btn-primary modal-action" data-close-modal>Anladım</button>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
