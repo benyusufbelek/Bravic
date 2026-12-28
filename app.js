@@ -157,17 +157,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     sorted.forEach(card => feed.insertBefore(card, document.getElementById("emptyState")));
   });
 
-  // Feed cards are sample content until real topic/entry records are connected.
-  document.querySelectorAll("[data-entry]").forEach(button => button.addEventListener("click", event => {
-    event.preventDefault();
-    if (!currentSession) {
-      openModal("Ön izleme", "Bu başlığın gerçek entry sayfası veritabanındaki içerikler bağlandığında açılacak. Okuma kotası demo sayacıyla değil, sunucu tarafındaki BRAVIC sistemiyle uygulanacak.", '<button class="btn btn-primary modal-action" id="previewSignup">Ücretsiz üye ol</button>');
-      document.getElementById("previewSignup").addEventListener("click", () => showAuth("signup"));
-    } else {
-      openModal("Örnek başlık", "Bu akış şu anda tasarım örneklerinden oluşuyor. Gerçek başlık ve entry kayıtları bir sonraki bağlantı aşamasında yüklenecek.", '<button class="btn btn-primary modal-action" data-close-modal>Anladım</button>');
-      modalExtra.querySelector("[data-close-modal]").addEventListener("click", closeModal);
-    }
-  }));
+  // Legacy prototype cards must not intercept clicks intended for the live feed.
+  // The live feed is rendered from Supabase; if it fails, show an explicit error.
+
 
   supabase.auth.onAuthStateChange((_event, session) => {
     currentSession = session;
@@ -201,7 +193,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   async function loadLiveFeed() {
     const { data, error } = await supabase.rpc('get_public_topic_feed');
     if (error) {
-      showToast('Topluluk akışı yüklenemedi. Biraz sonra tekrar dene.');
+      feed.innerHTML = '<div class="empty-state">Canlı topluluk akışı şu anda yüklenemedi. Lütfen sayfayı yenile.</div>';
+      document.getElementById('emptyState').hidden = true;
+      showToast('Akış bağlantısı kurulamadı: ' + (error.message || 'Bilinmeyen hata'));
       return;
     }
     liveTopics = data || [];
