@@ -18,3 +18,16 @@
 .text-button { border: 0; padding: 0; background: transparent; color: #b49cff; font: inherit; cursor: pointer; }
 .signed-in-label { color: #d8d3e8; font-size: 13px; font-weight: 700; padding: 0 8px; }
 button:disabled { opacity: .6; cursor: wait; }
+
+/* BRAVIC member publishing controls */
+.create-topic-btn { white-space: nowrap; }
+.auth-form textarea, .auth-form select {
+  width:100%; margin-top:8px; padding:13px 14px; color:#f4f2fb;
+  background:#101018; border:1px solid rgba(180,160,230,.25);
+  border-radius:12px; font:inherit; resize:vertical;
+}
+.auth-form label { display:block; }
+.auth-form .check-label { display:flex; align-items:center; gap:9px; font-size:14px; }
+.auth-form .check-label input { width:auto; }
+.reply-form { margin-top:22px; padding-top:18px; border-top:1px solid rgba(180,160,230,.2); }
+@media (max-width:700px) { .feed-tools { flex-wrap:wrap; } .create-topic-btn { padding:10px 12px; font-size:13px; } }

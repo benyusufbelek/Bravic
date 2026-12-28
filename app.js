@@ -248,7 +248,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       const title = topic?.topic_title || 'Başlık';
       if (!entries.length) { showToast('Bu başlıkta görüntülenecek entry bulunamadı.'); return; }
       const body = entries.map((entry, index) => `<article class="entry-preview"><div class="eyebrow">${entry.is_anonymous ? 'Anonim' : 'BRAVIC üyesi'} · #${index+1}</div><p>${escapeHTML(entry.body)}</p></article>`).join('');
-      openModal(title, session?.user?.is_anonymous ? 'Misafir ön izlemesi · Okuma hakkın sunucu tarafında kaydedildi.' : 'Topluluk entry’leri', body);
+      const composer = session?.user && !session.user.is_anonymous
+        ? `<form id="replyForm" class="auth-form reply-form"><label>Yorumunu yaz<textarea required minlength="2" maxlength="10000" rows="4" placeholder="Fikrini paylaş…"></textarea></label><p class="auth-note">Yorumlar rumuzunla yayınlanır.</p><button class="btn btn-primary modal-action" type="submit">Yorum gönder</button></form>`
+        : '';
+      openModal(title, session?.user?.is_anonymous ? 'Misafir görünümü · Okuma hakkın sunucu tarafında kaydedildi.' : 'Topluluk entry’leri', body + composer);
+      if (composer) window.dispatchEvent(new CustomEvent('bravic:member-topic-open', {detail:{topicId,entryId}}));
     } catch (error) {
       showToast(error?.message || 'Entry açılırken bir hata oluştu.');
     }
@@ -262,5 +266,83 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   searchInput.addEventListener('input', renderLiveFeed);
   sortSelect.addEventListener('change', renderLiveFeed);
   loadLiveFeed();
+
+
+  // Member-only topic and entry creation.
+  function makeSlug(value) {
+    return value.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g')
+      .replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c')
+      .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70) || 'baslik';
+  }
+  async function requirePermanentMember() {
+    const { data } = await supabase.auth.getSession();
+    const session = data.session;
+    if (!session?.user || session.user.is_anonymous) { showAuth('signup'); return null; }
+    return session;
+  }
+  async function showCreateTopic() {
+    const session = await requirePermanentMember();
+    if (!session) return;
+    const { data: communities, error } = await supabase.from('communities')
+      .select('id,name').eq('is_official', true).order('name');
+    if (error) { showToast('Topluluklar yüklenemedi: ' + error.message); return; }
+    const options = (communities || []).map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('');
+    openModal('Yeni başlık aç', 'Konunu seç, başlığını belirle ve ilk entry’ni paylaş.', `
+      <form id="createTopicForm" class="auth-form">
+        <label>Topluluk<select name="community_id" required>${options}</select></label>
+        <label>Başlık<input name="title" required minlength="8" maxlength="140" placeholder="Tartışma başlığın"></label>
+        <label>İlk entry<textarea name="body" required minlength="10" maxlength="10000" rows="5" placeholder="Fikrini yaz…"></textarea></label>
+        <p class="auth-note">Başlığın ilk entry’si rumuzunla yayınlanır. Anonim paylaşım yalnızca yorumlarda kullanılabilir.</p>
+        <button class="btn btn-primary modal-action" type="submit">Başlığı yayınla</button>
+      </form>`);
+    const form = document.getElementById('createTopicForm');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const submit = form.querySelector('[type="submit"]');
+      submit.disabled = true; submit.textContent = 'Yayınlanıyor…';
+      const fd = new FormData(form), title = String(fd.get('title')).trim(), body = String(fd.get('body')).trim();
+      const slug = `${makeSlug(title)}-${Math.random().toString(36).slice(2,7)}`;
+      try {
+        const { data: topic, error: topicError } = await supabase.from('topics')
+          .insert({community_id:String(fd.get('community_id')),title,slug,created_by:session.user.id}).select('id').single();
+        if (topicError) throw topicError;
+        const { error: entryError } = await supabase.from('entries').insert({
+          topic_id:topic.id,author_id:session.user.id,body,is_anonymous:false
+        });
+        if (entryError) throw entryError;
+        closeModal(); showToast('Başlığın ve ilk entry’n yayınlandı.'); await loadLiveFeed();
+      } catch (error) {
+        showToast('Yayınlanamadı: ' + (error.message || 'Bir hata oluştu.'));
+        submit.disabled = false; submit.textContent = 'Başlığı yayınla';
+      }
+    });
+  }
+  document.getElementById('createTopicBtn')?.addEventListener('click', showCreateTopic);
+
+  async function submitReply(topicId, parentEntryId, body, anonymous) {
+    const session = await requirePermanentMember();
+    if (!session) return false;
+    const { error } = await supabase.from('entries').insert({
+      topic_id:topicId,parent_entry_id:parentEntryId || null,author_id:session.user.id,
+      body,is_anonymous:anonymous
+    });
+    if (error) { showToast('Entry gönderilemedi: ' + error.message); return false; }
+    showToast('Entry’n yayınlandı.'); await loadLiveFeed(); return true;
+  }
+  window.addEventListener('bravic:member-topic-open', event => {
+    const {topicId,entryId} = event.detail || {};
+    const form = document.getElementById('replyForm');
+    if (!form) return;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const body = form.querySelector('textarea').value.trim();
+      if (body.length < 2) { showToast('Entry en az 2 karakter olmalı.'); return; }
+      const ok = await submitReply(topicId,entryId,body,false);
+      if (ok) {
+        const topic = liveTopics.find(t => t.topic_id === topicId);
+        if (topic?.first_entry_id) openLiveTopic(topic.first_entry_id,topicId);
+      }
+    }, {once:true});
+  });
 
 })();
