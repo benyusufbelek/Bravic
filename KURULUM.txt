@@ -1,43 +1,24 @@
-BRAVIC — ÖZEL MESAJ YÖNETİMİ v4
-=================================
+BRAVIC — Yönetim arayüzünü yalnızca @benyusuf hesabına gösterme
 
-Bu paket, v3'te eksik bırakılan profil inceleme JavaScript dosyasını da içerir.
-Paket, GitHub deposunun mevcut dosyalarına göre hazırlanmıştır.
+Bu paket, mevcut GitHub dosyalarına uygulanacak küçük ve hedefli bir güvenlik/UI yamasıdır.
 
-PAKET İÇERİĞİ
-- index.html: admin-panel.js ve bravic-member-profiles.js dosyalarını yükleyecek şekilde güncel tam ana sayfa.
-- bravic-member-profiles.js: yönetim paneline profil bazlı özel mesaj inceleme ekranı ekler.
-- supabase_owner_conversation_permissions_v4.sql: ilgili RPC izinlerini idempotent biçimde düzenler.
-- KURULUM.txt: adım adım kurulum.
+Neden?
+- admin-panel.js içindeki ana “Yönetim” düğmesi zaten get_my_bravic_admin_role() sonucunu "owner" olarak doğruluyor.
+- Ancak bravic-member-profiles.js içindeki “Üye profili inceleme” sekmesi, yönetici doğrulaması yapılmadan DOM'a ekleniyordu.
+- Bu yama sekmeyi yalnızca giriş yapmış, anonim olmayan ve Supabase RPC'sinden owner rolü dönen oturumda oluşturur.
+- Oturum değiştiğinde doğrulama sıfırlanır ve sekme kaldırılır.
 
-GITHUB'A YÜKLEME
-1. GitHub'da benyusufbelek/Bravic deposunun main dalını aç.
-2. index.html dosyasını bu paketteki index.html ile değiştir (repo kök dizini).
-3. bravic-member-profiles.js dosyasını repo kök dizinine yükle.
-4. Commit changes ile main dalına kaydet.
-5. admin-panel.js dosyasının repoda zaten bulunduğunu doğrula; bu paket mevcut admin-panel.js dosyasını değiştirmez.
-6. Eski bravic-admin-privacy-guard.js dosyasını index.html içinde çağıran bir script satırı varsa kaldır. Bu eski modül yeni istenen genel konuşma listesi yolunu kapatır.
+Uygulama:
+1. GitHub > benyusufbelek/Bravic > main > bravic-member-profiles.js dosyasını aç.
+2. Yukarıdaki patch dosyasındaki değişikliği uygula. GitHub web editöründe eski install() fonksiyon bloğunu ve altındaki observer/install satırlarını, patch'teki yeni blokla değiştir.
+3. Commit changes ile main dalına kaydet.
+4. index.html dosyasındaki bravic-member-profiles.js script satırını değiştirme; dosya adı aynı kalıyor.
+5. Siteyi gizli sekmede açıp test et:
+   - Çıkış yapmış ziyaretçi: Yönetim ve Üye profili inceleme görünmemeli.
+   - Normal üye: hiçbir yönetim öğesi görünmemeli.
+   - @benyusuf: Yönetim ve Üye profili inceleme görünmeli.
+   - @benyusuf hesabından çıkış: yönetim paneli kapanmalı ve sekme kaldırılmalı.
 
-SUPABASE
-1. Supabase Dashboard > SQL Editor > New query bölümünü aç.
-2. supabase_owner_conversation_permissions_v4.sql dosyasını çalıştır.
-3. Başarı mesajını kontrol et.
-
-ÖNEMLİ GÜVENLİK DAVRANIŞI
-- Genel “Özel mesajlar” sekmesi yalnızca yönetici panelinde kullanıcı açıkça o sekmeye girdiğinde konuşma listesini yükler.
-- “Üye profili inceleme” sekmesi de yalnızca açıkça seçildiğinde üyeleri listeler.
-- Profil incelemesinde seçilen üyenin taraf olduğu konuşmalardaki her iki tarafın mesajları gösterilir.
-- Profil incelemesinde en az 20 karakterlik gerekçe zorunludur; opsiyonel olay/dosya referansı girilebilir.
-- Mesaj inceleme RPC'si erişimi denetim kaydına işler. RPC'lerin içinde owner kontrolü bulunmalıdır.
-- SQL yalnızca EXECUTE izinlerini düzenler; owner guard fonksiyonlarının gövdesini değiştirmez.
-- Bu paket hukuki bir talebin geçerliliğini değerlendirmez ve otomatik veri paylaşımı yapmaz.
-
-YAYINA ALMADAN ÖNCE KONTROL
-- GitHub main dalında index.html, admin-panel.js ve bravic-member-profiles.js bulunmalı.
-- index.html içinde sırasıyla app.js, social.js, admin-panel.js ve bravic-member-profiles.js modül satırları olmalı.
-- Yönetici paneline yalnızca @benyusuf owner hesabı erişebilmeli.
-- Genel konuşma listesi açılmadan yüklenmemeli.
-- Profil incelemesi gerekçesiz çalışmamalı.
-- Denetim kayıtlarında conversation_list_view, private_conversation_read ve member_private_messages_review olayları görünmeli.
-
-Not: GitHub Pages dağıtımı commit sonrasında otomatik başlar; canlıya geçtiğini ayrıca kontrol etmeden başarılı sayma.
+Önemli:
+- Bu yama görsel/arayüz katmanını sınırlar. Yetkilendirmenin asıl güvencesi Supabase RPC'lerinin içindeki owner kontrolüdür; bunları kaldırma veya gevşetme.
+- GitHub bağlantısı bu oturumda 403 verdiği için dosyayı depoya doğrudan yazamadım. Bu ZIP, uygulanacak kesin yama ve adımları içerir; canlı siteye uygulanmış değildir.
